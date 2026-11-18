@@ -38,3 +38,4 @@ Kolor tła:
 </select>
 <input type="submit" value="Wyślij">
 </form>
+<p>Nazwa zmiennej do odczytania to color. Jeśli chcesz zaobserwować działanie, dodaj dowolną zawartość do diva lub ustaw mu wysokość.</p>
