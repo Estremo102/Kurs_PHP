@@ -6,3 +6,4 @@
 6. tematy PHP + MySQL zobaczyć, czy dodać coś jeszcze
 7. błąd w zadaniu jeśli pętla nieskończona
 8. funkcje zadanie 6 test mediana
+9. tablice 2 zadanie 6 przykład do poprawy
