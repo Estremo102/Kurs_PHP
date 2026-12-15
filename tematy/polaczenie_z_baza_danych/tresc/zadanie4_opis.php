@@ -20,5 +20,5 @@ try {
 
 $conn = null;
 ?&gt; </code></pre>
-<p>Twoim zadaniem jest utworzenie bazy danych. Jej nazwę zapisz w zmiennej $dbname, jako zapytanie najlepiej użyj "DROP DATABASE IF EXISTS $dbname; CREATE DATABASE $dbname" aby usunąć bazę danych jeśli już istnieje i uniknąć błędów.</p>
+<p>Twoim zadaniem jest utworzenie bazy danych. Jej nazwę zapisz w zmiennej $dbname, jako zapytanie najlepiej użyj "DROP DATABASE IF EXISTS $dbname; CREATE DATABASE $dbname;" aby usunąć bazę danych jeśli już istnieje i uniknąć błędów. Jeśli nazwa bazy danych ma w sobie spację, trzeba użyć wokół niej znaków ``, jednak używanie spacji w nazwie bazy nie jest zalecaną praktyką.</p>
             
