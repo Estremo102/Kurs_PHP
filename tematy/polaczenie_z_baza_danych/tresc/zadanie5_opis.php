@@ -27,9 +27,10 @@ try {
 $conn = null;
 ?&gt; </code></pre>
 <?php 
-    if(isset($dbname)) {
-    echo "<p>W poprzednim zadaniu została utworzona baza $dbname, teraz pora dodać do niej tabelę. Stwórz tabelę User z polami: ID INT AUTOINCREMENT, login VARCHAR (20) oraz age INT</p>";
-} else {
-    echo "<p>Najpierw wykonaj poprzednie zadanie, żeby utowrzyć bazę danych do której dodasz tabelę</p>";
-}
+    // if(isset($dbname)) {
+    // echo "<p>W poprzednim zadaniu została utworzona baza $dbname, teraz pora dodać do niej tabelę. Stwórz tabelę User z polami: ID INT AUTOINCREMENT, login VARCHAR (20) oraz age INT</p>";
+    echo "<p>W poprzednim zadaniu została utworzona baza, teraz pora dodać do niej tabelę. Stwórz tabelę User z polami: ID INT AUTOINCREMENT, login VARCHAR (20) oraz age INT</p>";
+// } else {
+//     echo "<p>Najpierw wykonaj poprzednie zadanie, żeby utowrzyć bazę danych do której dodasz tabelę</p>";
+// }
 ?>

@@ -7,3 +7,6 @@
 7. błąd w zadaniu jeśli pętla nieskończona
 8. funkcje zadanie 6 test mediana
 9. tablice 2 zadanie 6 przykład do poprawy
+10. połączenie z bazą danych 
+- zadanie 5 (i prawdopodbnie 6 też) test powinien najpierw wywoływać zadanie 4, żeby działało sprawdzanie wielokrotnie
+- zadanie 5 i 6 treść polecenia do poprawy
