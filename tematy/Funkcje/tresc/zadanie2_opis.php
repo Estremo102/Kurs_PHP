@@ -17,6 +17,6 @@ hello();
 hello("Jan");
 ?></code></pre>
 <p>
-    Pamiętasz funkcję sqrt()? Jeśli nie, przypomnij sobie ją w temacie Funkcje matematyczne. Twoim zadaniem jest napisanie funkcji która pozwoli liczyć pierwiastki także innego stopnia niż pierwiastek kwadratowy. funkcja pierwiastek powinna przyjmować 2 argumenty, drugi powinien mieć wartość domyślną równą 2. <br>
+    Pamiętasz funkcję sqrt()? Jeśli nie, przypomnij sobie ją w temacie Funkcje matematyczne. Twoim zadaniem jest napisanie funkcji pierwiastek(), która pozwoli liczyć pierwiastki także innego stopnia niż pierwiastek kwadratowy. funkcja pierwiastek powinna przyjmować 2 argumenty, drugi powinien mieć wartość domyślną równą 2. <br>
     Podpowiedź: pierwiastkowanie to potęgowanie przez odwrotność. Użyj operatora potęgowania
 </p>
