@@ -5,4 +5,3 @@
 5. zrobić rozdział OOP w PHP
 6. tematy PHP + MySQL zobaczyć, czy dodać coś jeszcze
 7. błąd w zadaniu jeśli pętla nieskończona
-8. tablice 2 zadanie 6 przykład do poprawy
