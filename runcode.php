@@ -10,6 +10,12 @@ require_once __DIR__ . '/limit_czasu.php';
 $i   = intval($_GET['i']); 
 $base = __DIR__ . "/tematy/$src";
 $solutionFile = "$base/rozwiazania/zadanie{$i}.php";
+// kod z edytora tylko na czas uruchomienia, o nadpisaniu pliku decyduje test_runner.php
+require_once __DIR__ . '/kod_z_edytora.php';
+if (!podmien_rozwiazanie($solutionFile, fn() => false)) {
+    echo '<span class="error">Uruchamianie kodu z edytora działa tylko na komputerze, na którym uruchomiony jest kurs (localhost)</span>';
+    exit;
+}
 if (!file_exists($solutionFile)) {
     echo "Plik nie istnieje: $solutionFile";
     exit;

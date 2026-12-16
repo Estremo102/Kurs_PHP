@@ -1,4 +1,5 @@
 <?php require_once 'randomByUsername.php'?>
+<?php require_once __DIR__ . '/dostep_lokalny.php'?>
 <?php
     for ($i = 1; $i <= 6; $i++) {
         echo "<section id=\"zadanie$i\">
@@ -15,6 +16,29 @@
     // limit czasu wykonania kodu zadania ustawiany na stronie głównej
     const limitCzasu = Number(localStorage.getItem('limitCzasu')) || 5;
     const pokazCzas = localStorage.getItem('pokazCzas') === 'true';
+    // kod zadania w edytorze Monaco, sprawdzany zamiast pliku (ustawienie ze strony głównej)
+    const edytowalnyKod = localStorage.getItem('edytowalnyKod') === 'true';
+    // spoza komputera z serwerem edytor służy tylko do podglądu, sprawdzany jest plik (serwer też to wymusza)
+    const dostepLokalny = <?= json_encode(dostep_lokalny()) ?>;
+    const edytory = {};
+
+    // dane wysyłane przy sprawdzaniu: formularz zadania i/lub kod z edytora
+    function daneZadania(taskNumber) {
+        // jeśli zadanie ma formularz wysyłający do pliku rozwiązania, przekazujemy jego dane
+        const form = [...document.querySelectorAll(`#zadanie${taskNumber} form`)]
+            .find(f => f.getAttribute('action')?.endsWith(`rozwiazania/zadanie${taskNumber}.php`));
+        const edytor = dostepLokalny ? edytory[taskNumber] : undefined;
+        if (!edytor) {
+            return { parametry: '', opcje: form ? { method: 'POST', body: new FormData(form) } : undefined };
+        }
+        const body = form ? new FormData(form) : new FormData();
+        body.append('__kod_edytora', edytor.getValue());
+        const nadpisz = localStorage.getItem('nadpisujKod') || 'nigdy';
+        return {
+            parametry: `&nadpisz=${nadpisz}` + (form ? '&formularz=1' : ''),
+            opcje: { method: 'POST', body }
+        };
+    }
 
     function formatujCzas(ms) {
         return ms < 1000 ? `${ms.toFixed(2)} ms` : `${(ms / 1000).toFixed(2)} s`;
@@ -78,11 +102,8 @@
         }
 
         try {
-            // jeśli zadanie ma formularz wysyłający do pliku rozwiązania, przekazujemy jego dane
-            const form = [...document.querySelectorAll(`#zadanie${taskNumber} form`)]
-                .find(f => f.getAttribute('action')?.endsWith(`rozwiazania/zadanie${taskNumber}.php`));
-            const response = await fetch(`test_runner.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}&limit=${limitCzasu}`,
-                form ? { method: 'POST', body: new FormData(form) } : undefined);
+            const { parametry, opcje } = daneZadania(taskNumber);
+            const response = await fetch(`test_runner.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}&limit=${limitCzasu}${parametry}`, opcje);
             if (!response.ok) {
                 throw new Error(`HTTP error ${response.status}`);
             }
@@ -146,17 +167,45 @@
         button.addEventListener('animationend', () => button.classList.remove('failed'), { once: true });
     }
 
-    async function showCode(taskNumber) { 
-        const response = await fetch(`showcode.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}`);
-        const text = await response.text();
+    // przełącza wyświetlanie kodu zadania; ukrycie zamyka edytor, więc sprawdzany jest znowu plik
+    async function showCode(taskNumber, button) {
         const codeElement = document.querySelector('#code' + taskNumber);
-        codeElement.innerHTML = text;
+        if (button.classList.contains('kod-widoczny')) {
+            edytory[taskNumber]?.dispose();
+            delete edytory[taskNumber];
+            codeElement.innerHTML = '';
+            button.classList.remove('kod-widoczny');
+            button.textContent = 'Wyświetl kod';
+            return;
+        }
+        button.classList.add('kod-widoczny');
+        button.textContent = 'Ukryj kod';
+
+        if (edytowalnyKod) {
+            const response = await fetch(`showcode.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}&surowy=1`);
+            const kod = await response.text();
+            codeElement.innerHTML = '<div class="edytor-kodu"></div>';
+            const edytor = await utworzEdytor(codeElement.firstChild, kod, { readOnly: !dostepLokalny });
+            // kod mógł zostać ukryty w trakcie ładowania edytora
+            if (!button.classList.contains('kod-widoczny')) {
+                edytor.dispose();
+                return;
+            }
+            edytor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runSingleTest(taskNumber));
+            edytory[taskNumber] = edytor;
+            return;
+        }
+
+        const response = await fetch(`showcode.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}`);
+        codeElement.innerHTML = await response.text();
         Prism.highlightAllUnder(codeElement);
     }
 
 
     async function runCode(src, i) {
-        const response = await fetch(`runcode.php?temat=${encodeURIComponent(src)}&i=${i}&limit=${limitCzasu}`);
+        const kod = dostepLokalny ? edytory[i]?.getValue() : undefined;
+        const response = await fetch(`runcode.php?temat=${encodeURIComponent(src)}&i=${i}&limit=${limitCzasu}`,
+            kod !== undefined ? { method: 'POST', body: new URLSearchParams({ __kod_edytora: kod }) } : undefined);
         const text = await response.text();
         return text;
     }
@@ -180,9 +229,9 @@
             });
         });
         document.querySelectorAll('.show-code-btn').forEach(button => {
-            button.addEventListener('click', function () { 
+            button.addEventListener('click', function () {
                 const taskNumber = parseInt(this.getAttribute('data-task'));
-                showCode(taskNumber);
+                showCode(taskNumber, this);
             });
         });
         const runAllButton = document.getElementById('run-all-tests');

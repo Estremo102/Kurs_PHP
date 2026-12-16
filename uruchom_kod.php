@@ -12,6 +12,11 @@ function odpowiedz($komunikaty, $output = '', $czas = null) {
     exit;
 }
 
+require_once __DIR__ . '/dostep_lokalny.php';
+if (!dostep_lokalny()) {
+    odpowiedz(['<span class="error">Piaskownica działa tylko na komputerze, na którym uruchomiony jest kurs (localhost)</span>']);
+}
+
 $kod = $_POST['kod'] ?? '';
 if (trim($kod) === '') {
     odpowiedz(['Brak kodu do uruchomienia']);

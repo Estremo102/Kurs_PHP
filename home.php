@@ -1,4 +1,5 @@
 <?php
+    require_once __DIR__ . '/dostep_lokalny.php';
     $tematy = include __DIR__ . '/config/tematy.php';
     $srcList = [];
     foreach ($tematy as $links) {
@@ -35,9 +36,23 @@
             <p>
                 <label><input type="checkbox" role="switch" class="toggle" id="pokaz-czas"> Pokazuj czas wykonania kodu przy sprawdzaniu zadania</label>
             </p>
-            <h3>Piaskownica</h3>
+            <h3>Zadania</h3>
             <p>
-                <label for="motyw-piaskownicy">Motyw edytora w piaskownicy:</label>
+                <label><input type="checkbox" role="switch" class="toggle" id="edytowalny-kod"> Wyświetlaj kod zadania w edytorze i sprawdzaj kod z edytora</label><br>
+                Po kliknięciu „Wyświetl kod” kod zadania otworzy się w edytorze, a „Sprawdź zadanie” sprawdzi kod z edytora zamiast z pliku.
+            </p>
+            <p>
+                <label for="nadpisuj-kod">Nadpisuj kod w pliku zadania po sprawdzeniu:</label>
+                <select id="nadpisuj-kod">
+                    <option value="nigdy">nigdy</option>
+                    <option value="poprawne">gdy zadanie przechodzi testy</option>
+                    <option value="zawsze">zawsze</option>
+                </select>
+                <span id="nadpisuj-kod-info"></span>
+            </p>
+            <h3>Edytor kodu</h3>
+            <p>
+                <label for="motyw-piaskownicy">Motyw edytora kodu (piaskownica i zadania):</label>
                 <select id="motyw-piaskownicy">
                     <option value="vs-dark">Ciemny</option>
                     <option value="vs">Jasny</option>
@@ -48,6 +63,8 @@
         </section>
     </main>
 <script>
+    const dostepLokalny = <?= json_encode(dostep_lokalny()) ?>;
+
     (function () {
         const tematy = <?= json_encode($srcList) ?>;
         const zadaniaNaTemat = <?= $zadaniaNaTemat ?>;
@@ -80,6 +97,33 @@
             localStorage.setItem('pokazCzas', pokazCzas.checked);
         });
 
+        const edytowalnyKod = document.getElementById('edytowalny-kod');
+        edytowalnyKod.checked = localStorage.getItem('edytowalnyKod') === 'true';
+        edytowalnyKod.addEventListener('change', () => {
+            localStorage.setItem('edytowalnyKod', edytowalnyKod.checked);
+            odswiezNadpisywanie();
+        });
+
+        // nadpisywanie plików tylko z edytora i tylko na komputerze z serwerem (serwer też to sprawdza)
+        const nadpisujKod = document.getElementById('nadpisuj-kod');
+        const nadpisujKodInfo = document.getElementById('nadpisuj-kod-info');
+        nadpisujKod.value = localStorage.getItem('nadpisujKod') || 'nigdy';
+        nadpisujKod.addEventListener('change', () => {
+            localStorage.setItem('nadpisujKod', nadpisujKod.value);
+        });
+
+        function odswiezNadpisywanie() {
+            const zablokowane = !dostepLokalny || !edytowalnyKod.checked;
+            nadpisujKod.disabled = zablokowane;
+            if (zablokowane) {
+                nadpisujKod.value = 'nigdy';
+                localStorage.setItem('nadpisujKod', 'nigdy');
+            }
+            nadpisujKodInfo.textContent = !dostepLokalny ? '(dostępne tylko na localhost)'
+                : !edytowalnyKod.checked ? '(włącz wyświetlanie kodu w edytorze, aby zmienić)' : '';
+        }
+        odswiezNadpisywanie();
+
         const motyw = document.getElementById('motyw-piaskownicy');
         const zapisanyMotyw = localStorage.getItem('motywPiaskownicy');
         if ([...motyw.options].some(o => o.value === zapisanyMotyw)) {
@@ -94,8 +138,8 @@
         });
     })();
 
-    (function () {
-        const monacoUrl = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs';
+    // utworzEdytor pochodzi ze script.js, który ładuje się z defer
+    document.addEventListener('DOMContentLoaded', function () {
         const przycisk = document.getElementById('uruchom-kod');
         const wynik = document.getElementById('wynik-piaskownicy');
         let edytor;
@@ -135,27 +179,22 @@
             }
         }
 
-        const loader = document.createElement('script');
-        loader.src = `${monacoUrl}/loader.min.js`;
-        loader.onload = () => {
-            require.config({ paths: { vs: monacoUrl } });
-            require(['vs/editor/editor.main'], function () {
-                edytor = monaco.editor.create(document.getElementById('edytor-kodu'), {
-                    value: localStorage.getItem('piaskownicaKod') ?? '<?= '<?php' ?>\n\necho "Witaj świecie!";\n',
-                    language: 'php',
-                    theme: document.getElementById('motyw-piaskownicy').value,
-                    automaticLayout: true,
-                    minimap: { enabled: false },
-                    fontSize: 14,
-                    scrollBeyondLastLine: false
-                });
-                edytor.onDidChangeModelContent(() => {
-                    localStorage.setItem('piaskownicaKod', edytor.getValue());
-                });
-                edytor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, uruchom);
+        // spoza komputera z serwerem piaskownica jest zablokowana (serwer też odrzuca kod)
+        if (!dostepLokalny) {
+            przycisk.disabled = true;
+            wynik.innerHTML = '<span class="error">Piaskownica działa tylko na komputerze, na którym uruchomiony jest kurs (localhost)</span>';
+        }
+
+        utworzEdytor(document.getElementById('edytor-kodu'),
+            localStorage.getItem('piaskownicaKod') ?? '<?= '<?php' ?>\n\necho "Witaj świecie!";\n',
+            { readOnly: !dostepLokalny }
+        ).then(e => {
+            edytor = e;
+            edytor.onDidChangeModelContent(() => {
+                localStorage.setItem('piaskownicaKod', edytor.getValue());
             });
-        };
-        document.head.appendChild(loader);
+            edytor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, uruchom);
+        });
         przycisk.addEventListener('click', uruchom);
-    })();
+    });
 </script>

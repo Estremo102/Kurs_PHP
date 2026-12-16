@@ -378,6 +378,12 @@ button{
     resize: vertical;
 }
 
+/* zablokowane ustawienia (np. nadpisywanie kodu poza localhost) */
+select:disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .solution-container{
     border: 2px solid black;
     background-color: #edeeff;

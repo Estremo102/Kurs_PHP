@@ -14,6 +14,23 @@ if (!$wybrany_temat) {
 }
 $src = $wybrany_temat['src'];
 
+$base = __DIR__ . "/tematy/$src";
+$rozw = "$base/rozwiazania/zadanie{$index}.php";
+
+// kod z edytora w przeglądarce trafia do pliku rozwiązania tylko na czas sprawdzania, chyba że wybrano nadpisywanie
+require_once __DIR__ . '/kod_z_edytora.php';
+$nadpisz = dostep_lokalny() ? ($_GET['nadpisz'] ?? 'nigdy') : 'nigdy';
+$podmieniono = podmien_rozwiazanie($rozw, fn() => $nadpisz === 'zawsze'
+    || ($nadpisz === 'poprawne' && defined('TESTY_ZALICZONE') && TESTY_ZALICZONE));
+if (!$podmieniono) {
+    echo json_encode([
+        'poprawne' => false,
+        'komunikaty' => ['<span class="error">Sprawdzanie kodu z edytora działa tylko na komputerze, na którym uruchomiony jest kurs (localhost)</span>'],
+        'output' => ''
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 require_once __DIR__ . '/limit_czasu.php';
 set_time_limit(LIMIT_CZASU);
 // po przekroczeniu limitu PHP kończy skrypt błędem krytycznym, zamieniamy go na wynik testu
@@ -30,15 +47,12 @@ register_shutdown_function(function () {
     }
 });
 
-$base = __DIR__ . "/tematy/$src";
-
 $dane = "$base/dane/zadanie{$index}.php";
 if (file_exists($dane)) {
     include $dane;
 }
 
 ob_start();
-$rozw = "$base/rozwiazania/zadanie{$index}.php";
 // start pomiaru w stałej, żeby kod ucznia (ten sam zakres zmiennych) nie mógł go nadpisać
 define('START_KODU', hrtime(true));
 if (file_exists($rozw)) {
@@ -66,6 +80,8 @@ $komunikaty = [];
 ob_start();
 include $test;
 $wynikTestu = ob_get_clean();
+// stała, żeby kod ucznia (ten sam zakres zmiennych) nie mógł podać wyniku decydującego o nadpisaniu pliku
+define('TESTY_ZALICZONE', $poprawne === true);
 $wynik = [
     'poprawne' => $poprawne,
     'komunikaty' => $komunikaty,
