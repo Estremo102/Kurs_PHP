@@ -6,6 +6,3 @@
 6. tematy PHP + MySQL zobaczyć, czy dodać coś jeszcze
 7. błąd w zadaniu jeśli pętla nieskończona
 8. tablice 2 zadanie 6 przykład do poprawy
-9. połączenie z bazą danych 
-- zadania 5 i 6 test powinien najpierw wywoływać zadanie 4, żeby działało sprawdzanie wielokrotnie
-- zadanie 5 i 6 treść polecenia do poprawy
