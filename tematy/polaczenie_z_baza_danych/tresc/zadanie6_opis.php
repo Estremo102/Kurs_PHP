@@ -19,11 +19,7 @@ try {
 
 $conn = null;
 ?&gt; </code></pre>
-<?php 
-    // if(isset($dbname)) {
-    // echo "<p>W poprzednim zadaniu została dodana tabela do bazy $dbname, teraz pora uzupełnić ją danymi. Dodaj do bazy przykładowe dane.</p>";
-    echo "<p>W poprzednim zadaniu została dodana tabela, teraz pora uzupełnić ją danymi. Dodaj do bazy przykładowe dane.</p>";
-// } else {
-//     echo "<p>Najpierw wykonaj poprzednie dwa zadania, żeby utowrzyć bazę danych i tabelę do której dodasz dane</p>";
-// }
-?>
+<div class="wymaga-zadan" data-zadania="4,5">
+    <p class="polecenie">W poprzednim zadaniu została dodana tabela, teraz pora uzupełnić ją danymi. Dodaj do bazy przykładowe dane.</p>
+    <p class="najpierw">Najpierw wykonaj poprzednie dwa zadania, żeby utworzyć bazę danych i tabelę, do której dodasz dane</p>
+</div>

@@ -36,6 +36,17 @@
         if (progressBar) {
             progressBar.value = document.querySelectorAll('nav ul li.done').length;
         }
+        odswiezWymaganeZadania();
+    }
+
+    // pokazuje treść zadania, gdy wszystkie zadania z data-zadania są zaliczone
+    function odswiezWymaganeZadania() {
+        const navButtons = document.querySelectorAll('nav ul li');
+        document.querySelectorAll('.wymaga-zadan').forEach(el => {
+            const zrobione = el.dataset.zadania.split(',')
+                .every(n => navButtons[n - 1]?.classList.contains('done'));
+            el.classList.toggle('odblokowane', zrobione);
+        });
     }
     loadSavedProgress();
 
@@ -54,6 +65,7 @@
             }
         }
         updateSidebarProgress();
+        odswiezWymaganeZadania();
     }
 
     async function runSingleTest(taskNumber) {
