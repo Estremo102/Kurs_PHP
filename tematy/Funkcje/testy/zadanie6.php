@@ -40,6 +40,11 @@
             [[7], 7.0, 7],
             [[-5, -1, -3, -7], -4.0, -4],
             [[9, 1, 5], 5.0, 5],
+            // przypadki, w których zaokrąglona średnia różni się od mediany
+            [[1, 1, 1, 9], 3.0, 1],
+            [[2, 8, 1, 3], 3.5, 3],
+            [[5, 1, 100], 106 / 3, 5],
+            [[-10, -2, -1, -3], -4.0, -3],
         ];
         foreach ($testy as [$liczby, $oczekiwana_srednia, $oczekiwana_mediana]) {
             $srednia = -999.0;
@@ -53,7 +58,8 @@
             }
             if ($mediana !== $oczekiwana_mediana) {
                 $poprawne = false;
-                $komunikaty[] = "Błędna mediana dla ($opis). Oczekiwano: $oczekiwana_mediana, otrzymano: " . htmlspecialchars(var_export($mediana, true));
+                $komunikaty[] = "Błędna mediana dla ($opis). Oczekiwano: $oczekiwana_mediana, otrzymano: " . htmlspecialchars(var_export($mediana, true))
+                    . ($mediana === (int)round($oczekiwana_srednia) ? " - wygląda na to, że funkcja zwraca średnią zamiast mediany" : "");
             }
             if (abs($srednia - $oczekiwana_srednia) > 1e-6) {
                 $poprawne = false;
