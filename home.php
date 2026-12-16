@@ -17,6 +17,13 @@
                 <span id="course-progress-text"></span>
             </p>
         </section>
+        <section id="piaskownica">
+            <h2>Piaskownica PHP</h2>
+            <p>Napisz dowolny kod PHP i uruchom go przyciskiem lub skrótem Ctrl+Enter. Kod zapisuje się automatycznie w przeglądarce.</p>
+            <div id="edytor-kodu" class="edytor-kodu"></div>
+            <button class="check-task-btn" id="uruchom-kod">Uruchom kod</button>
+            <div class="solution-container" id="wynik-piaskownicy"></div>
+        </section>
         <section>
             <h2>Ustawienia</h2>
             <p>
@@ -61,5 +68,70 @@
         pokazCzas.addEventListener('change', () => {
             localStorage.setItem('pokazCzas', pokazCzas.checked);
         });
+    })();
+
+    (function () {
+        const monacoUrl = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs';
+        const przycisk = document.getElementById('uruchom-kod');
+        const wynik = document.getElementById('wynik-piaskownicy');
+        let edytor;
+
+        function formatujCzas(ms) {
+            return ms < 1000 ? `${ms.toFixed(2)} ms` : `${(ms / 1000).toFixed(2)} s`;
+        }
+
+        async function uruchom() {
+            if (!edytor || przycisk.disabled) return;
+            // ustawienia czytane przy każdym uruchomieniu, bo można je zmienić bez odświeżania strony
+            const limitCzasu = Number(localStorage.getItem('limitCzasu')) || 5;
+            const pokazCzas = localStorage.getItem('pokazCzas') === 'true';
+            const dane = new FormData();
+            dane.append('kod', edytor.getValue());
+
+            przycisk.disabled = true;
+            wynik.textContent = 'Uruchamianie...';
+            try {
+                const response = await fetch(`uruchom_kod.php?limit=${limitCzasu}`, { method: 'POST', body: dane });
+                if (!response.ok) {
+                    throw new Error(`HTTP error ${response.status}`);
+                }
+                const data = await response.json();
+                wynik.innerHTML = data.komunikaty.join('<br>');
+                if (data.output && data.output.trim() !== '') {
+                    wynik.innerHTML += (wynik.innerHTML ? '<br>' : '') + '<strong>Output:</strong><br>' + data.output;
+                }
+                if (pokazCzas && typeof data.czas === 'number') {
+                    wynik.innerHTML += `<br><strong>Czas wykonania kodu:</strong> ${formatujCzas(data.czas)}`;
+                }
+            } catch (error) {
+                console.error('Błąd przy uruchamianiu kodu:', error);
+                wynik.innerHTML = '<span class="error">Błąd przy uruchamianiu kodu</span>';
+            } finally {
+                przycisk.disabled = false;
+            }
+        }
+
+        const loader = document.createElement('script');
+        loader.src = `${monacoUrl}/loader.min.js`;
+        loader.onload = () => {
+            require.config({ paths: { vs: monacoUrl } });
+            require(['vs/editor/editor.main'], function () {
+                edytor = monaco.editor.create(document.getElementById('edytor-kodu'), {
+                    value: localStorage.getItem('piaskownicaKod') ?? '<?= '<?php' ?>\n\necho "Witaj świecie!";\n',
+                    language: 'php',
+                    theme: 'vs-dark',
+                    automaticLayout: true,
+                    minimap: { enabled: false },
+                    fontSize: 14,
+                    scrollBeyondLastLine: false
+                });
+                edytor.onDidChangeModelContent(() => {
+                    localStorage.setItem('piaskownicaKod', edytor.getValue());
+                });
+                edytor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, uruchom);
+            });
+        };
+        document.head.appendChild(loader);
+        przycisk.addEventListener('click', uruchom);
     })();
 </script>

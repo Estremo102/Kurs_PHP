@@ -370,6 +370,14 @@ button{
     height: 25px;
 }
 
+.edytor-kodu{
+    height: 300px;
+    border: 2px solid #020641;
+    border-radius: 8px;
+    overflow: hidden;
+    resize: vertical;
+}
+
 .solution-container{
     border: 2px solid black;
     background-color: #edeeff;
