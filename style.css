@@ -287,6 +287,45 @@ nav ul li a{
     display: none;
 }
 
+/* checkbox wyglądający jak przełącznik */
+.toggle{
+    appearance: none;
+    position: relative;
+    width: 40px;
+    height: 22px;
+    margin: 0 6px 0 0;
+    vertical-align: middle;
+    border-radius: 11px;
+    background-color: #8888;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.toggle::before{
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #edeeff;
+    transition: transform 0.2s;
+}
+
+.toggle:checked{
+    background-color: #27ae60;
+}
+
+.toggle:checked::before{
+    transform: translateX(18px);
+}
+
+.toggle:focus-visible{
+    outline: 2px solid #363a75;
+    outline-offset: 2px;
+}
+
 button{
     display: block;
     margin: auto;

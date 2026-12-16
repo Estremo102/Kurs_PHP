@@ -24,7 +24,8 @@ register_shutdown_function(function () {
         echo json_encode([
             'poprawne' => false,
             'komunikaty' => [KOMUNIKAT_LIMITU],
-            'output' => ''
+            'output' => '',
+            'czas' => LIMIT_CZASU * 1000
         ], JSON_UNESCAPED_UNICODE);
     }
 });
@@ -38,9 +39,12 @@ if (file_exists($dane)) {
 
 ob_start();
 $rozw = "$base/rozwiazania/zadanie{$index}.php";
+// start pomiaru w stałej, żeby kod ucznia (ten sam zakres zmiennych) nie mógł go nadpisać
+define('START_KODU', hrtime(true));
 if (file_exists($rozw)) {
     include $rozw;
 }
+$czas_wykonania_kodu = (hrtime(true) - START_KODU) / 1e6; // ms
 $output = ob_get_clean();
 // dane z formularza zadania służą tylko do wyświetlenia wyniku, testy dostają czyste $_POST
 $_POST = [];
@@ -51,7 +55,8 @@ if (!file_exists($test)) {
     echo json_encode([
         'poprawne' => false,
         'komunikaty' => ["Brak pliku testowego"],
-        'output' => $output
+        'output' => $output,
+        'czas' => $czas_wykonania_kodu
     ]);
     exit;
 }
@@ -64,7 +69,8 @@ $wynikTestu = ob_get_clean();
 $wynik = [
     'poprawne' => $poprawne,
     'komunikaty' => $komunikaty,
-    'output' => $output
+    'output' => $output,
+    'czas' => $czas_wykonania_kodu
 ];
 
 echo json_encode($wynik, JSON_UNESCAPED_UNICODE);

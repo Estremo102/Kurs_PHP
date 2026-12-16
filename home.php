@@ -21,9 +21,12 @@
             <h2>Ustawienia</h2>
             <p>
                 <label for="limit-czasu">Limit czasu wykonania kodu zadania:</label>
-                <input type="number" id="limit-czasu" min="1" max="60" value="5"> s
+                <input type="number" id="limit-czasu" min="1" max="60" value="5"> s <br>
+                Jeśli sprawdzanie zadania potrwa dłużej, zostanie przerwane z błędem przekroczenia czasu (np. przy pętli nieskończonej).
             </p>
-            <p>Jeśli sprawdzanie zadania potrwa dłużej, zostanie przerwane z błędem przekroczenia czasu (np. przy pętli nieskończonej).</p>
+            <p>
+                <label><input type="checkbox" role="switch" class="toggle" id="pokaz-czas"> Pokazuj czas wykonania kodu przy sprawdzaniu zadania</label>
+            </p>
         </section>
     </main>
 <script>
@@ -51,6 +54,12 @@
             const limit = Math.min(Math.max(Math.round(Number(pole.value)) || 5, 1), 60);
             pole.value = limit;
             localStorage.setItem('limitCzasu', limit);
+        });
+
+        const pokazCzas = document.getElementById('pokaz-czas');
+        pokazCzas.checked = localStorage.getItem('pokazCzas') === 'true';
+        pokazCzas.addEventListener('change', () => {
+            localStorage.setItem('pokazCzas', pokazCzas.checked);
         });
     })();
 </script>

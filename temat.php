@@ -14,6 +14,11 @@
     const srcPath = <?= json_encode($src) ?>;
     // limit czasu wykonania kodu zadania ustawiany na stronie głównej
     const limitCzasu = Number(localStorage.getItem('limitCzasu')) || 5;
+    const pokazCzas = localStorage.getItem('pokazCzas') === 'true';
+
+    function formatujCzas(ms) {
+        return ms < 1000 ? `${ms.toFixed(2)} ms` : `${(ms / 1000).toFixed(2)} s`;
+    }
 
     function updateProgressBar() {
         const doneCount = document.querySelectorAll('nav ul li.done').length;
@@ -100,6 +105,10 @@
 
             if (data.output && data.output.trim() !== "") {
                 container.innerHTML += "<br><strong>Output:</strong><br>" + data.output;
+            }
+
+            if (pokazCzas && typeof data.czas === 'number') {
+                container.innerHTML += `<br><strong>Czas wykonania kodu:</strong> ${formatujCzas(data.czas)}`;
             }
 
             const navButtons = document.querySelectorAll('nav ul li');
