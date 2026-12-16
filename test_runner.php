@@ -14,6 +14,21 @@ if (!$wybrany_temat) {
 }
 $src = $wybrany_temat['src'];
 
+require_once __DIR__ . '/limit_czasu.php';
+set_time_limit(LIMIT_CZASU);
+// po przekroczeniu limitu PHP kończy skrypt błędem krytycznym, zamieniamy go na wynik testu
+register_shutdown_function(function () {
+    $blad = error_get_last();
+    if ($blad && str_contains($blad['message'], 'Maximum execution time')) {
+        while (ob_get_level()) ob_end_clean();
+        echo json_encode([
+            'poprawne' => false,
+            'komunikaty' => [KOMUNIKAT_LIMITU],
+            'output' => ''
+        ], JSON_UNESCAPED_UNICODE);
+    }
+});
+
 $base = __DIR__ . "/tematy/$src";
 
 $dane = "$base/dane/zadanie{$index}.php";

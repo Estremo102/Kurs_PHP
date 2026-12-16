@@ -17,6 +17,14 @@
                 <span id="course-progress-text"></span>
             </p>
         </section>
+        <section>
+            <h2>Ustawienia</h2>
+            <p>
+                <label for="limit-czasu">Limit czasu wykonania kodu zadania:</label>
+                <input type="number" id="limit-czasu" min="1" max="60" value="5"> s
+            </p>
+            <p>Jeśli sprawdzanie zadania potrwa dłużej, zostanie przerwane z błędem przekroczenia czasu (np. przy pętli nieskończonej).</p>
+        </section>
     </main>
 <script>
     (function () {
@@ -34,5 +42,15 @@
         document.getElementById('course-progress').value = done;
         const percent = total ? Math.round(done / total * 100) : 0;
         document.getElementById('course-progress-text').textContent = `${done} / ${total} zadań (${percent}%)`;
+    })();
+
+    (function () {
+        const pole = document.getElementById('limit-czasu');
+        pole.value = Number(localStorage.getItem('limitCzasu')) || 5;
+        pole.addEventListener('change', () => {
+            const limit = Math.min(Math.max(Math.round(Number(pole.value)) || 5, 1), 60);
+            pole.value = limit;
+            localStorage.setItem('limitCzasu', limit);
+        });
     })();
 </script>

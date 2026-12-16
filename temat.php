@@ -12,6 +12,8 @@
 ?>
 <script defer>
     const srcPath = <?= json_encode($src) ?>;
+    // limit czasu wykonania kodu zadania ustawiany na stronie głównej
+    const limitCzasu = Number(localStorage.getItem('limitCzasu')) || 5;
 
     function updateProgressBar() {
         const doneCount = document.querySelectorAll('nav ul li.done').length;
@@ -74,7 +76,7 @@
             // jeśli zadanie ma formularz wysyłający do pliku rozwiązania, przekazujemy jego dane
             const form = [...document.querySelectorAll(`#zadanie${taskNumber} form`)]
                 .find(f => f.getAttribute('action')?.endsWith(`rozwiazania/zadanie${taskNumber}.php`));
-            const response = await fetch(`test_runner.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}`,
+            const response = await fetch(`test_runner.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}&limit=${limitCzasu}`,
                 form ? { method: 'POST', body: new FormData(form) } : undefined);
             if (!response.ok) {
                 throw new Error(`HTTP error ${response.status}`);
@@ -145,7 +147,7 @@
 
 
     async function runCode(src, i) {
-        const response = await fetch(`runcode.php?temat=${encodeURIComponent(src)}&i=${i}`);
+        const response = await fetch(`runcode.php?temat=${encodeURIComponent(src)}&i=${i}&limit=${limitCzasu}`);
         const text = await response.text();
         return text;
     }

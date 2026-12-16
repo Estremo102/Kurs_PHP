@@ -6,6 +6,7 @@ if (!$wybrany_temat) {
     exit;
 }
 $src = $wybrany_temat['src'];
+require_once __DIR__ . '/limit_czasu.php';
 $i   = intval($_GET['i']); 
 $base = __DIR__ . "/tematy/$src";
 $solutionFile = "$base/rozwiazania/zadanie{$i}.php";
@@ -22,9 +23,14 @@ if ($lintExitCode !== 0) {
     exit;
 }
 
-$runCmd = "C:\\xampp\\php\\php.exe \"$solutionFile\" 2>&1";
+$runCmd = "C:\\xampp\\php\\php.exe -d max_execution_time=" . LIMIT_CZASU . " \"$solutionFile\" 2>&1";
 exec($runCmd, $lines, $exitCode);
 $output = implode("\n", $lines);
+
+if (str_contains($output, 'Maximum execution time')) {
+    echo "<span class=\"error\">" . KOMUNIKAT_LIMITU . "</span>";
+    exit;
+}
 
 switch ($exitCode) {
     case 0:
