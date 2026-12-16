@@ -26,6 +26,7 @@
         </section>
         <section>
             <h2>Ustawienia</h2>
+            <h3>Pomiar czasu</h3>
             <p>
                 <label for="limit-czasu">Limit czasu wykonania kodu zadania:</label>
                 <input type="number" id="limit-czasu" min="1" max="60" value="5"> s <br>
@@ -33,6 +34,16 @@
             </p>
             <p>
                 <label><input type="checkbox" role="switch" class="toggle" id="pokaz-czas"> Pokazuj czas wykonania kodu przy sprawdzaniu zadania</label>
+            </p>
+            <h3>Piaskownica</h3>
+            <p>
+                <label for="motyw-piaskownicy">Motyw edytora w piaskownicy:</label>
+                <select id="motyw-piaskownicy">
+                    <option value="vs-dark">Ciemny</option>
+                    <option value="vs">Jasny</option>
+                    <option value="hc-black">Wysoki kontrast - ciemny</option>
+                    <option value="hc-light">Wysoki kontrast - jasny</option>
+                </select>
             </p>
         </section>
     </main>
@@ -67,6 +78,19 @@
         pokazCzas.checked = localStorage.getItem('pokazCzas') === 'true';
         pokazCzas.addEventListener('change', () => {
             localStorage.setItem('pokazCzas', pokazCzas.checked);
+        });
+
+        const motyw = document.getElementById('motyw-piaskownicy');
+        const zapisanyMotyw = localStorage.getItem('motywPiaskownicy');
+        if ([...motyw.options].some(o => o.value === zapisanyMotyw)) {
+            motyw.value = zapisanyMotyw;
+        }
+        motyw.addEventListener('change', () => {
+            localStorage.setItem('motywPiaskownicy', motyw.value);
+            // edytor może się jeszcze ładować z CDN, wtedy motyw zostanie odczytany przy jego tworzeniu
+            if (window.monaco) {
+                monaco.editor.setTheme(motyw.value);
+            }
         });
     })();
 
@@ -119,7 +143,7 @@
                 edytor = monaco.editor.create(document.getElementById('edytor-kodu'), {
                     value: localStorage.getItem('piaskownicaKod') ?? '<?= '<?php' ?>\n\necho "Witaj świecie!";\n',
                     language: 'php',
-                    theme: 'vs-dark',
+                    theme: document.getElementById('motyw-piaskownicy').value,
                     automaticLayout: true,
                     minimap: { enabled: false },
                     fontSize: 14,
