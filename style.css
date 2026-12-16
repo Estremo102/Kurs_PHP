@@ -88,6 +88,7 @@ main{
     margin: 0;
     padding: 0;
     width: 75%;
+    min-width: 0; /* element flex nie rozpycha się do szerokości długiej linii w wyniku */
     min-height: calc(100vh - 180px);
 }
 
@@ -385,11 +386,21 @@ select:disabled{
 }
 
 .solution-container{
+    overflow: auto;
     border: 2px solid black;
     background-color: #edeeff;
     padding: 10px;
     margin-top: 10px;
     border-radius: 8px;
+}
+
+/* opcja z ustawień: łamanie długich linii w oknie wyniku zamiast przewijania */
+.lamanie-linii .solution-container{
+    overflow-wrap: anywhere;
+}
+
+.lamanie-linii .solution-container pre{
+    white-space: pre-wrap;
 }
 
 .navbox nav progress{

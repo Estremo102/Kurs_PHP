@@ -12,6 +12,10 @@
             echo $title;
             ?>
     </title>
+    <script>
+        // łamanie linii w oknie wyniku (ustawienie ze strony głównej), przed renderowaniem, żeby nie migało
+        try { if (localStorage.getItem('lamanieLinii') === 'true') document.documentElement.classList.add('lamanie-linii'); } catch (e) {}
+    </script>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="prism.css">
     <script src="script.js" defer></script>

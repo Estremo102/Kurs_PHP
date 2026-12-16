@@ -36,6 +36,11 @@
             <p>
                 <label><input type="checkbox" role="switch" class="toggle" id="pokaz-czas"> Pokazuj czas wykonania kodu przy sprawdzaniu zadania</label>
             </p>
+            <h3>Okno wyniku</h3>
+            <p>
+                <label><input type="checkbox" role="switch" class="toggle" id="lamanie-linii"> Łam długie linie w oknie wyniku</label><br>
+                Gdy wyłączone, zbyt długie linie można przewinąć w poziomie.
+            </p>
             <h3>Zadania</h3>
             <p>
                 <label><input type="checkbox" role="switch" class="toggle" id="edytowalny-kod"> Wyświetlaj kod zadania w edytorze i sprawdzaj kod z edytora</label><br>
@@ -95,6 +100,13 @@
         pokazCzas.checked = localStorage.getItem('pokazCzas') === 'true';
         pokazCzas.addEventListener('change', () => {
             localStorage.setItem('pokazCzas', pokazCzas.checked);
+        });
+
+        const lamanieLinii = document.getElementById('lamanie-linii');
+        lamanieLinii.checked = localStorage.getItem('lamanieLinii') === 'true';
+        lamanieLinii.addEventListener('change', () => {
+            localStorage.setItem('lamanieLinii', lamanieLinii.checked);
+            document.documentElement.classList.toggle('lamanie-linii', lamanieLinii.checked);
         });
 
         const edytowalnyKod = document.getElementById('edytowalny-kod');
