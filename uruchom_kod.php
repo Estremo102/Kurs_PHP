@@ -22,7 +22,10 @@ $plik = "$tmp.php";
 rename($tmp, $plik);
 file_put_contents($plik, $kod);
 // exit w odpowiedz() pomija bloki finally, dlatego plik usuwamy przy zamknięciu skryptu
-register_shutdown_function(fn() => @unlink($plik));
+register_shutdown_function(function () use ($plik) {
+    @unlink($plik);
+    @unlink("$plik.czas");
+});
 // komunikaty PHP zawierają ścieżkę pliku tymczasowego, zastępujemy ją czytelną nazwą
 $ukryjSciezke = fn($tekst) => str_replace($plik, 'kod', $tekst);
 
@@ -32,10 +35,12 @@ if ($lintExitCode !== 0) {
     odpowiedz(['<span class="error">BŁĄD SKŁADNI:</span> ' . htmlspecialchars($ukryjSciezke(implode("\n", $lintLines)))]);
 }
 
-$runCmd = "C:\\xampp\\php\\php.exe -d log_errors=0 -d max_execution_time=" . LIMIT_CZASU . " \"$plik\" 2>&1";
+$pomiar = __DIR__ . '/pomiar_czasu.php';
+$runCmd = "C:\\xampp\\php\\php.exe -d log_errors=0 -d auto_prepend_file=\"$pomiar\" -d max_execution_time=" . LIMIT_CZASU . " \"$plik\" 2>&1";
 $start = hrtime(true);
 exec($runCmd, $lines, $exitCode);
-$czas = (hrtime(true) - $start) / 1e6; // ms
+// czas zapisany przez pomiar_czasu.php, a gdyby go zabrakło - czas całego procesu
+$czas = is_file("$plik.czas") ? floatval(file_get_contents("$plik.czas")) : (hrtime(true) - $start) / 1e6; // ms
 $output = $ukryjSciezke(implode("\n", $lines));
 
 if (str_contains($output, 'Maximum execution time')) {
