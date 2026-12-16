@@ -13,8 +13,14 @@
             ?>
     </title>
     <script>
-        // łamanie linii w oknie wyniku (ustawienie ze strony głównej), przed renderowaniem, żeby nie migało
-        try { if (localStorage.getItem('lamanieLinii') === 'true') document.documentElement.classList.add('lamanie-linii'); } catch (e) {}
+        // ustawienia okna wyniku ze strony głównej, stosowane przed renderowaniem, żeby nie migało
+        try {
+            if (localStorage.getItem('lamanieLinii') === 'true') document.documentElement.classList.add('lamanie-linii');
+            // maksymalna wysokość okna wyniku w vh, 'none' gdy ograniczenie wyłączone
+            const ograniczenie = localStorage.getItem('ograniczWysokoscWyniku') !== 'false';
+            const wysokosc = Number(localStorage.getItem('wysokoscWyniku')) || 100;
+            document.documentElement.style.setProperty('--wynik-max-wysokosc', ograniczenie ? `${wysokosc}vh` : 'none');
+        } catch (e) {}
     </script>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="prism.css">

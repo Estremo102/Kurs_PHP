@@ -380,13 +380,15 @@ button{
 }
 
 /* zablokowane ustawienia (np. nadpisywanie kodu poza localhost) */
-select:disabled{
+select:disabled, input:disabled{
     opacity: 0.5;
     cursor: not-allowed;
 }
 
 .solution-container{
     overflow: auto;
+    max-height: var(--wynik-max-wysokosc, 100vh); /* limit ustawiany na stronie głównej */
+    box-sizing: border-box; /* limit obejmuje też padding i ramkę */
     border: 2px solid black;
     background-color: #edeeff;
     padding: 10px;

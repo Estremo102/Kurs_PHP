@@ -41,6 +41,12 @@
                 <label><input type="checkbox" role="switch" class="toggle" id="lamanie-linii"> Łam długie linie w oknie wyniku</label><br>
                 Gdy wyłączone, zbyt długie linie można przewinąć w poziomie.
             </p>
+            <p>
+                <label><input type="checkbox" role="switch" class="toggle" id="ogranicz-wysokosc-wyniku"> Ogranicz wysokość okna wyniku</label><br>
+                <label for="wysokosc-wyniku">Maksymalna wysokość:</label>
+                <input type="number" id="wysokosc-wyniku" min="10" max="500" value="100"> % wysokości ekranu (vh)<br>
+                Dłuższy wynik można przewinąć w oknie.
+            </p>
             <h3>Zadania</h3>
             <p>
                 <label><input type="checkbox" role="switch" class="toggle" id="edytowalny-kod"> Wyświetlaj kod zadania w edytorze i sprawdzaj kod z edytora</label><br>
@@ -108,6 +114,24 @@
             localStorage.setItem('lamanieLinii', lamanieLinii.checked);
             document.documentElement.classList.toggle('lamanie-linii', lamanieLinii.checked);
         });
+
+        const ograniczWysokosc = document.getElementById('ogranicz-wysokosc-wyniku');
+        const wysokoscWyniku = document.getElementById('wysokosc-wyniku');
+        ograniczWysokosc.checked = localStorage.getItem('ograniczWysokoscWyniku') !== 'false';
+        wysokoscWyniku.value = Number(localStorage.getItem('wysokoscWyniku')) || 100;
+
+        function zastosujWysokoscWyniku() {
+            const wysokosc = Math.min(Math.max(Math.round(Number(wysokoscWyniku.value)) || 100, 10), 500);
+            wysokoscWyniku.value = wysokosc;
+            wysokoscWyniku.disabled = !ograniczWysokosc.checked;
+            localStorage.setItem('ograniczWysokoscWyniku', ograniczWysokosc.checked);
+            localStorage.setItem('wysokoscWyniku', wysokosc);
+            document.documentElement.style.setProperty('--wynik-max-wysokosc',
+                ograniczWysokosc.checked ? `${wysokosc}vh` : 'none');
+        }
+        ograniczWysokosc.addEventListener('change', zastosujWysokoscWyniku);
+        wysokoscWyniku.addEventListener('change', zastosujWysokoscWyniku);
+        zastosujWysokoscWyniku();
 
         const edytowalnyKod = document.getElementById('edytowalny-kod');
         edytowalnyKod.checked = localStorage.getItem('edytowalnyKod') === 'true';
