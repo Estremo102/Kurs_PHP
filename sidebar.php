@@ -1,6 +1,6 @@
 <?php
 $tematy = include __DIR__ . '/config/tematy.php';
-$active = $_GET['src'] ?? '';
+$active = $_GET['temat'] ?? '';
 ?>
 <aside>
     <?php foreach ($tematy as $groupName => $links): ?>
@@ -8,7 +8,7 @@ $active = $_GET['src'] ?? '';
         <ul>
             <?php foreach ($links as $t): ?>
                 <li class="<?= $active === $t['src'] ? 'active' : '' ?>">
-                    <a href="index.php?title=<?= urlencode($t['title']) ?>&src=<?= urlencode($t['src']) ?>">
+                    <a href="index.php?temat=<?= urlencode($t['src']) ?>">
                         <?= htmlspecialchars($t['title']) ?>
                     </a>
                     <progress class="topic-progress" data-src="<?= htmlspecialchars($t['src']) ?>" value="0" max="6"></progress>

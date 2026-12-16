@@ -1,6 +1,9 @@
 <?php
-    $title = $_GET['title'] ?? 'Strona Główna';
-    $src = $_GET['src'] ?? null;
+    require_once __DIR__ . '/znajdz_temat.php';
+    $wybrany_temat = znajdz_temat($_GET['temat'] ?? '');
+    $src = $wybrany_temat['src'] ?? null;
+    // title w adresie może nadpisać tytuł tematu (używa tego zadanie 2 z Obsługi formularzy)
+    $title = $_GET['title'] ?? $wybrany_temat['title'] ?? 'Strona Główna';
     include __DIR__ . '\\head.php';
     if ($src) {
         include __DIR__ . '\\navbox.php';

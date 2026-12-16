@@ -2,7 +2,17 @@
 header('Content-Type: application/json; charset=utf-8');
 
 $index = intval($_GET['i'] ?? 0);
-$src = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET['src'] ?? '');
+require_once __DIR__ . '/znajdz_temat.php';
+$wybrany_temat = znajdz_temat($_GET['temat'] ?? '');
+if (!$wybrany_temat) {
+    echo json_encode([
+        'poprawne' => false,
+        'komunikaty' => ["Nieznany temat"],
+        'output' => ''
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+$src = $wybrany_temat['src'];
 
 $base = __DIR__ . "/tematy/$src";
 

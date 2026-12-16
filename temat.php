@@ -1,7 +1,3 @@
-<?php
-    $title = $_GET['title'] ?? null;
-    $src = $_GET['src'] ?? null;
-?>
 <?php require_once 'randomByUsername.php'?>
 <?php
     for ($i = 1; $i <= 6; $i++) {
@@ -15,7 +11,7 @@
     }
 ?>
 <script defer>
-    const srcPath = new URLSearchParams(window.location.search).get('src');
+    const srcPath = <?= json_encode($src) ?>;
 
     function updateProgressBar() {
         const doneCount = document.querySelectorAll('nav ul li.done').length;
@@ -78,7 +74,7 @@
             // jeśli zadanie ma formularz wysyłający do pliku rozwiązania, przekazujemy jego dane
             const form = [...document.querySelectorAll(`#zadanie${taskNumber} form`)]
                 .find(f => f.getAttribute('action')?.endsWith(`rozwiazania/zadanie${taskNumber}.php`));
-            const response = await fetch(`test_runner.php?src=${srcPath}&i=${taskNumber}`,
+            const response = await fetch(`test_runner.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}`,
                 form ? { method: 'POST', body: new FormData(form) } : undefined);
             if (!response.ok) {
                 throw new Error(`HTTP error ${response.status}`);
@@ -140,7 +136,7 @@
     }
 
     async function showCode(taskNumber) { 
-        const response = await fetch(`showcode.php?src=${encodeURIComponent(srcPath)}&i=${taskNumber}`);
+        const response = await fetch(`showcode.php?temat=${encodeURIComponent(srcPath)}&i=${taskNumber}`);
         const text = await response.text();
         const codeElement = document.querySelector('#code' + taskNumber);
         codeElement.innerHTML = text;
@@ -149,7 +145,7 @@
 
 
     async function runCode(src, i) {
-        const response = await fetch(`runcode.php?src=${encodeURIComponent(src)}&i=${i}`);
+        const response = await fetch(`runcode.php?temat=${encodeURIComponent(src)}&i=${i}`);
         const text = await response.text();
         return text;
     }

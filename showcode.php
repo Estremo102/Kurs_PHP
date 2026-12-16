@@ -1,5 +1,11 @@
 <?php
-$src = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET['src'] ?? '');
+require_once __DIR__ . '/znajdz_temat.php';
+$wybrany_temat = znajdz_temat($_GET['temat'] ?? '');
+if (!$wybrany_temat) {
+    echo "Nieznany temat";
+    exit;
+}
+$src = $wybrany_temat['src'];
 $i   = intval($_GET['i']); 
 $base = __DIR__ . "/tematy/$src";
 $file = "$base/rozwiazania/zadanie{$i}.php";

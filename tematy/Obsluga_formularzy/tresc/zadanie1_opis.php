@@ -10,7 +10,7 @@ Login: &lt;input type="text" name="login">&lt;br>
 Hasło: &lt;input type="password" name="password">&lt;br>
 &lt;input type="submit">
 &lt;/form></code></pre>
-<form action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']) . '?title=Obsługa+formularzy&src=Obsluga_formularzy'; ?>" method="post">
+<form action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']) . '?temat=Obsluga_formularzy'; ?>" method="post">
 Login: <input type="text" name="login"><br>
 Hasło: <input type="password" name="password"><br>
 <input type="submit">

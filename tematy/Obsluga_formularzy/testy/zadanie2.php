@@ -11,13 +11,13 @@
         $komunikaty[] = "Nie znaleziono formularza z method=\"get\"";
     } else {
         $pole_title = false;
-        $pole_src = false;
+        $pole_temat = false;
         $przycisk = $formularz->getElementsByTagName('button')->length > 0;
         $pola = array_merge(iterator_to_array($formularz->getElementsByTagName('input')), iterator_to_array($formularz->getElementsByTagName('textarea')));
         foreach ($pola as $pole) {
             $typ = strtolower($pole->getAttribute('type'));
             if ($pole->getAttribute('name') === 'title' && $typ !== 'hidden') $pole_title = true;
-            if ($pole->getAttribute('name') === 'src' && $pole->getAttribute('value') === 'Obsluga_formularzy') $pole_src = true;
+            if ($pole->getAttribute('name') === 'temat' && $pole->getAttribute('value') === 'Obsluga_formularzy') $pole_temat = true;
             if ($typ === 'submit') $przycisk = true;
         }
         // formularz musi wysyłać dane na stronę kursu: pusty action, sam ?... albo index.php
@@ -25,8 +25,8 @@
         $action_ok = $sciezka === '' || basename($sciezka) === 'index.php';
         if (!$pole_title) {
             $komunikaty[] = "W formularzu brakuje pola tekstowego name=\"title\"";
-        } elseif (!$pole_src) {
-            $komunikaty[] = "W formularzu brakuje pola name=\"src\" o wartości Obsluga_formularzy, np. &lt;input type=\"hidden\" name=\"src\" value=\"Obsluga_formularzy\"&gt;";
+        } elseif (!$pole_temat) {
+            $komunikaty[] = "W formularzu brakuje pola name=\"temat\" o wartości Obsluga_formularzy, np. &lt;input type=\"hidden\" name=\"temat\" value=\"Obsluga_formularzy\"&gt;";
         } elseif (!$przycisk) {
             $komunikaty[] = "W formularzu brakuje przycisku wysyłającego";
         } elseif (!$action_ok) {

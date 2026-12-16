@@ -15,9 +15,9 @@
             $klucze[] = trim($tokeny[$k + 2][1], "\"'");
         }
     }
-    $klucze = array_diff(array_unique($klucze), ['src', 'title', 'i']);
+    $klucze = array_diff(array_unique($klucze), ['temat', 'title', 'i']);
     if (!$klucze) {
-        $komunikaty[] = "Nie odczytano nowej zmiennej z tablicy \$_GET, np. \$_GET['imie'] (zmienne src i title są już używane przez kurs)";
+        $komunikaty[] = "Nie odczytano nowej zmiennej z tablicy \$_GET, np. \$_GET['imie'] (zmienne temat i title są już używane przez kurs)";
     } elseif (!$mozna_uruchomic) {
         $poprawne = true;
     } else {
